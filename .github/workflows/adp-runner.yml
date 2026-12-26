@@ -68,13 +68,19 @@ jobs:
           ref: ${{ inputs.commit }}
           token: ${{ steps.token.outputs.token }}
           persist-credentials: false
+      # Transitional, while ADP's tree moves from tools/adp to the root
+      # (smoyerx/adp quickfix 291): run from wherever the commit has go.mod.
+      - name: Find ADP's directory
+        id: dir
+        run: |
+          if [ -f tools/adp/go.mod ]; then echo "path=tools/adp" >> "$GITHUB_OUTPUT"; else echo "path=." >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version-file: ${{ vars.ADP_HOME_PATH }}/go.mod
-          cache-dependency-path: ${{ vars.ADP_HOME_PATH }}/go.sum
+          go-version-file: ${{ steps.dir.outputs.path }}/go.mod
+          cache-dependency-path: ${{ steps.dir.outputs.path }}/go.sum
       - name: adp-remote run
         if: ${{ !inputs.sweep }}
-        working-directory: ${{ vars.ADP_HOME_PATH }}
+        working-directory: ${{ steps.dir.outputs.path }}
         env:
           ADP_RUNNER_APP_KEY: ${{ secrets.ADP_RUNNER_APP_KEY }}
           ADP_DISPATCH_APP_KEY: ${{ secrets.ADP_DISPATCH_APP_KEY }}
@@ -85,14 +91,14 @@ jobs:
       # repository if it remains, and completes any check left open.
       - name: adp-remote finish
         if: ${{ always() && !inputs.sweep }}
-        working-directory: ${{ vars.ADP_HOME_PATH }}
+        working-directory: ${{ steps.dir.outputs.path }}
         env:
           ADP_RUNNER_APP_KEY: ${{ secrets.ADP_RUNNER_APP_KEY }}
           ADP_DISPATCH_APP_KEY: ${{ secrets.ADP_DISPATCH_APP_KEY }}
         run: go run ./cmd/adp-remote finish --commit "$COMMIT" --check-runs "$CHECK_RUNS"
       - name: adp-remote sweep
         if: ${{ inputs.sweep }}
-        working-directory: ${{ vars.ADP_HOME_PATH }}
+        working-directory: ${{ steps.dir.outputs.path }}
         env:
           ADP_RUNNER_APP_KEY: ${{ secrets.ADP_RUNNER_APP_KEY }}
           ADP_DISPATCH_APP_KEY: ${{ secrets.ADP_DISPATCH_APP_KEY }}
