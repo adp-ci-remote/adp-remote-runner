@@ -37,7 +37,6 @@ jobs:
       CHECK_RUNS: ${{ inputs.check_runs }}
       BUILD_RUN: ${{ inputs.build_run }}
       ADP_HOME_REPO: ${{ vars.ADP_HOME_REPO }}
-      ADP_HOME_PATH: ${{ vars.ADP_HOME_PATH }}
       ADP_RUNNER_APP_ID: ${{ vars.ADP_RUNNER_APP_ID }}
       ADP_DISPATCH_APP_ID: ${{ vars.ADP_DISPATCH_APP_ID }}
       ADP_ASSIGNEES: ${{ vars.ADP_ASSIGNEES }}
@@ -68,19 +67,12 @@ jobs:
           ref: ${{ inputs.commit }}
           token: ${{ steps.token.outputs.token }}
           persist-credentials: false
-      # Transitional, while ADP's tree moves from tools/adp to the root
-      # (smoyerx/adp quickfix 291): run from wherever the commit has go.mod.
-      - name: Find ADP's directory
-        id: dir
-        run: |
-          if [ -f tools/adp/go.mod ]; then echo "path=tools/adp" >> "$GITHUB_OUTPUT"; else echo "path=." >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version-file: ${{ steps.dir.outputs.path }}/go.mod
-          cache-dependency-path: ${{ steps.dir.outputs.path }}/go.sum
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
       - name: adp-remote run
         if: ${{ !inputs.sweep }}
-        working-directory: ${{ steps.dir.outputs.path }}
         env:
           ADP_RUNNER_APP_KEY: ${{ secrets.ADP_RUNNER_APP_KEY }}
           ADP_DISPATCH_APP_KEY: ${{ secrets.ADP_DISPATCH_APP_KEY }}
@@ -91,14 +83,12 @@ jobs:
       # repository if it remains, and completes any check left open.
       - name: adp-remote finish
         if: ${{ always() && !inputs.sweep }}
-        working-directory: ${{ steps.dir.outputs.path }}
         env:
           ADP_RUNNER_APP_KEY: ${{ secrets.ADP_RUNNER_APP_KEY }}
           ADP_DISPATCH_APP_KEY: ${{ secrets.ADP_DISPATCH_APP_KEY }}
         run: go run ./cmd/adp-remote finish --commit "$COMMIT" --check-runs "$CHECK_RUNS"
       - name: adp-remote sweep
         if: ${{ inputs.sweep }}
-        working-directory: ${{ steps.dir.outputs.path }}
         env:
           ADP_RUNNER_APP_KEY: ${{ secrets.ADP_RUNNER_APP_KEY }}
           ADP_DISPATCH_APP_KEY: ${{ secrets.ADP_DISPATCH_APP_KEY }}
