@@ -37,10 +37,6 @@ jobs:
       CHECK_RUNS: ${{ inputs.check_runs }}
       BUILD_RUN: ${{ inputs.build_run }}
       ADP_HOME_REPO: ${{ vars.ADP_HOME_REPO }}
-      # Transitional: the home repository's commits from before its #168 read
-      # the App IDs. Removed once that change merges.
-      ADP_RUNNER_APP_ID: ${{ vars.ADP_RUNNER_APP_ID }}
-      ADP_DISPATCH_APP_ID: ${{ vars.ADP_DISPATCH_APP_ID }}
       ADP_RUNNER_APP_CLIENT_ID: ${{ vars.ADP_RUNNER_APP_CLIENT_ID }}
       ADP_DISPATCH_APP_CLIENT_ID: ${{ vars.ADP_DISPATCH_APP_CLIENT_ID }}
       ADP_ASSIGNEES: ${{ vars.ADP_ASSIGNEES }}
